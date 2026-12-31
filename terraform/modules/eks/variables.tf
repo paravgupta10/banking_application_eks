@@ -6,7 +6,13 @@ variable "cluster_name" {
 variable "cluster_version" {
   description = "Kubernetes version."
   type        = string
-  default     = "1.31"
+  default     = "1.37"
+}
+
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "IPv4 CIDR blocks allowed to access the EKS public API endpoint."
+  type        = list(string)
+  default     = ["0.0.0.0/0"]
 }
 
 variable "vpc_id" {
@@ -42,7 +48,7 @@ variable "node_min_size" {
 
 variable "node_max_size" {
   type    = number
-  default = 5
+  default = 4
 }
 
 variable "node_desired_size" {

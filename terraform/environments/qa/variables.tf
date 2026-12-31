@@ -1,7 +1,7 @@
 variable "region" {
   description = "AWS region."
   type        = string
-  default     = "us-east-1"
+  default     = "ap-southeast-2"
 }
 
 variable "environment" {
@@ -31,7 +31,7 @@ variable "vpc_cidr" {
 variable "azs" {
   description = "Availability zones."
   type        = list(string)
-  default     = ["us-east-1a", "us-east-1b", "us-east-1c"]
+  default     = ["ap-southeast-2a", "ap-southeast-2b", "ap-southeast-2c"]
 }
 
 variable "public_subnets" {
@@ -55,7 +55,7 @@ variable "single_nat_gateway" {
 variable "cluster_version" {
   description = "Kubernetes version."
   type        = string
-  default     = "1.31"
+  default     = "1.37"
 }
 
 variable "node_instance_types" {

@@ -10,6 +10,8 @@ module "eks" {
   cluster_version = var.cluster_version
 
   cluster_endpoint_public_access           = true
+  cluster_endpoint_private_access          = true
+  cluster_endpoint_public_access_cidrs     = var.cluster_endpoint_public_access_cidrs
   enable_cluster_creator_admin_permissions = true
   authentication_mode                      = "API_AND_CONFIG_MAP"
   enable_irsa                              = true

@@ -76,7 +76,7 @@ bookkeeping table `<service>_service_goose_version` (goose migrations).
 Make sure your `kubectl` context points at the cluster:
 
 ```bash
-aws eks update-kubeconfig --name banking-dev --region us-east-1
+aws eks update-kubeconfig --name banking-dev --region ap-southeast-2
 
 # Sanity-check: pod should be Running 1/1
 kubectl -n banking get pod postgres-0

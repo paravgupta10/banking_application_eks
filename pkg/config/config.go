@@ -91,7 +91,7 @@ type Auth struct {
 // MinIO instance locally instead of real Amazon S3.
 type S3 struct {
 	Enabled      bool   `env:"S3_ENABLED" envDefault:"false"`
-	Region       string `env:"AWS_REGION" envDefault:"us-east-1"`
+	Region       string `env:"AWS_REGION" envDefault:"ap-southeast-2"`
 	Bucket       string `env:"S3_BUCKET" envDefault:"banking-documents"`
 	Endpoint     string `env:"S3_ENDPOINT" envDefault:""`
 	AccessKey    string `env:"AWS_ACCESS_KEY_ID" envDefault:""`

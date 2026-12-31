@@ -20,8 +20,8 @@
 #     GITOPS_TOKEN          - (optional) PAT with contents:write if branch
 #                             protection blocks the default GITHUB_TOKEN
 #   Variables:
-#     AWS_REGION     - e.g. us-east-1
-#     ECR_REGISTRY   - e.g. <account>.dkr.ecr.us-east-1.amazonaws.com
+#     AWS_REGION     - e.g. ap-southeast-2
+#     ECR_REGISTRY   - e.g. <account>.dkr.ecr.ap-southeast-2.amazonaws.com
 #     ECR_REPOSITORY - e.g. banking-platform   (single repo; images differ by tag)
 # =============================================================================
 name: CI (AWS / ECR)
@@ -60,7 +60,7 @@ permissions:
 env:
   AWS_REGION: ${{ vars.AWS_REGION }}
   # Full single-repo image prefix, e.g.
-  #   <account>.dkr.ecr.us-east-1.amazonaws.com/banking-platform
+  #   <account>.dkr.ecr.ap-southeast-2.amazonaws.com/banking-platform
   IMAGE_PREFIX: ${{ vars.ECR_REGISTRY }}/${{ vars.ECR_REPOSITORY }}
 
 jobs:

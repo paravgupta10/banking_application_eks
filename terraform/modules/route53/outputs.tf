@@ -1,11 +1,11 @@
 output "zone_id" {
   description = "Route 53 hosted zone ID for the apex domain."
-  value       = aws_route53_zone.this.zone_id
+  value       = try(aws_route53_zone.this[0].zone_id, "")
 }
 
 output "name_servers" {
   description = "The 4 Route 53 nameservers to set at GoDaddy (delegation)."
-  value       = aws_route53_zone.this.name_servers
+  value       = try(aws_route53_zone.this[0].name_servers, [])
 }
 
 output "apex_fqdn" {

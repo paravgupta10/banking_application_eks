@@ -72,7 +72,7 @@ system:serviceaccount:velero:velero   (aud: sts.amazonaws.com)
 | `backend.tf` | S3 remote state — key `dev/velero.tfstate`, native `use_lockfile` locking (no DynamoDB). |
 | `providers.tf` | AWS provider + default tags (`Component = velero`). |
 | `versions.tf` | Terraform ≥ 1.10, `hashicorp/aws ~> 5.60`. |
-| `variables.tf` | `region`, `environment`, `name`, `cluster_name` (defaults target `banking-dev` / `us-east-1`). |
+| `variables.tf` | `region`, `environment`, `name`, `cluster_name` (defaults target `banking-dev` / `ap-southeast-2`). |
 | `main.tf` | Data-source lookups + the `module "velero"` call. |
 | `outputs.tf` | `velero_bucket`, `velero_irsa_role_arn`. |
 

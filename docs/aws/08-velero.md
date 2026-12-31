@@ -2,7 +2,7 @@
 
 > **Status:** 📝 Written to be run *as we do it*. Follow top-to-bottom; every
 > command is copy-paste ready for this cluster (account `118178010323`, region
-> `us-east-1`, cluster `banking-dev`).
+> `ap-southeast-2`, cluster `banking-dev`).
 
 **Goal:** Install **Velero** so we can **back up the cluster to S3** and **restore
 it** — same cluster or a brand-new one — for disaster recovery. We focus on the
@@ -320,12 +320,12 @@ spec:
               provider: aws
               bucket: banking-velero-backups-118178010323
               config:
-                region: us-east-1
+                region: ap-southeast-2
           volumeSnapshotLocation:
             - name: default
               provider: aws
               config:
-                region: us-east-1
+                region: ap-southeast-2
         snapshotsEnabled: true
         deployNodeAgent: true      # node-agent DaemonSet for file-system (kopia) backups
   destination:
@@ -372,7 +372,7 @@ kubectl -n argocd annotate app platform-root argocd.argoproj.io/refresh=hard --o
 >   --set configuration.backupStorageLocation[0].name=default \
 >   --set configuration.backupStorageLocation[0].provider=aws \
 >   --set configuration.backupStorageLocation[0].bucket=banking-velero-backups-118178010323 \
->   --set configuration.backupStorageLocation[0].config.region=us-east-1 \
+>   --set configuration.backupStorageLocation[0].config.region=ap-southeast-2 \
 >   --set deployNodeAgent=true --wait
 > ```
 

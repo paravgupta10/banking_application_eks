@@ -13,7 +13,8 @@ terraform/
 │   ├── iam/     # EKS cluster role, node role, ECR push policy
 │   ├── eks/     # EKS cluster + managed node groups + OIDC   (Phase 9)
 │   ├── ecr/     # per-service ECR repositories               (Phase 9)
-│   └── s3/      # document/statement buckets                 (Phase 9)
+│   ├── s3/      # document/statement buckets                 (Phase 9)
+│   └── route53/ # optional public hosted zone
 └── environments/
     ├── dev/     # 10.10.0.0/16, single NAT
     ├── qa/      # 10.20.0.0/16, single NAT
@@ -23,6 +24,12 @@ terraform/
 ## Usage
 
 Each environment is a root module.
+
+For dev, `terraform.tfvars` must set
+`cluster_endpoint_public_access_cidrs` to your public IPv4 CIDR (for example,
+`["203.0.113.10/32"]`). The unrestricted `0.0.0.0/0` CIDR is rejected. The
+Route 53 hosted zone is disabled by default; set `domain_name` only when you
+have a domain to host.
 
 ```bash
 cd environments/dev
@@ -43,7 +50,7 @@ terraform apply
 `terraform init` with the backend enabled:
 
 ```bash
-REGION=us-east-1
+REGION=ap-southeast-2
 aws s3api create-bucket --bucket banking-platform-tfstate-118178010323 --region $REGION
 aws s3api put-bucket-versioning --bucket banking-platform-tfstate-118178010323 \
   --versioning-configuration Status=Enabled
@@ -59,7 +66,7 @@ terraform {
   backend "s3" {
     bucket       = "banking-platform-tfstate-118178010323"   # 👈 your bucket name (must match the one you created)
     key          = "dev/networking.tfstate"     #    per-env state path
-    region       = "us-east-1"
+    region       = "ap-southeast-2"
     use_lockfile = true
     encrypt      = true
   }

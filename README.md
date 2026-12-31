@@ -19,7 +19,7 @@
 This is a **learning / portfolio reference project**. It intentionally
 **self-hosts its data stores (PostgreSQL, Redis, Kafka) in-cluster** rather than
 using managed AWS data services, uses **Traefik** for ingress, and is served on
-a real domain over HTTPS (`https://vijaygiduthuri.in`).
+a real domain over HTTPS (`https://example.com`).
 
 ---
 
@@ -44,7 +44,7 @@ a real domain over HTTPS (`https://vijaygiduthuri.in`).
 - **OpenTelemetry** everywhere: traces → **Tempo**, metrics → **Prometheus**,
   logs → **Loki**, all correlated in **Grafana** (click a log's `trace_id` → jump
   straight to the trace).
-- Shipped to **EKS** (`us-east-1`) through **GitHub Actions → ECR → Argo CD**,
+- Shipped to **EKS** (`ap-southeast-2`) through **GitHub Actions → ECR → Argo CD**,
   with **HTTPS** (Let's Encrypt), **HPA autoscaling**, and **Velero** backups.
 
 ---
@@ -66,9 +66,9 @@ flowchart TB
 
     user([Browser])
     le[("Let's Encrypt ACME")]
-    gd[(GoDaddy → Route 53<br/>vijaygiduthuri.in)]
+    gd[(GoDaddy → Route 53<br/>example.com)]
 
-    subgraph cluster["Amazon EKS - banking-dev (us-east-1)"]
+    subgraph cluster["Amazon EKS - banking-dev (ap-southeast-2)"]
         direction TB
         argo[Argo CD<br/>App-of-Apps · syncs every layer]
 
@@ -263,12 +263,12 @@ OTel Collector), `velero`, and `kube-system` (EBS CSI, metrics-server).
 
 ### Live URLs (single apex host, path-routed, HTTPS)
 ```
-https://vijaygiduthuri.in/              🏦 app (React)
-https://vijaygiduthuri.in/api           REST API (gateway)
-https://vijaygiduthuri.in/argocd/       🚀 Argo CD
-https://vijaygiduthuri.in/grafana/      📊 Grafana (metrics · logs · traces)
-https://vijaygiduthuri.in/prometheus/   📈 Prometheus
-https://vijaygiduthuri.in/alertmanager/ 🚨 Alertmanager
+https://example.com/              🏦 app (React)
+https://example.com/api           REST API (gateway)
+https://example.com/argocd/       🚀 Argo CD
+https://example.com/grafana/      📊 Grafana (metrics · logs · traces)
+https://example.com/prometheus/   📈 Prometheus
+https://example.com/alertmanager/ 🚨 Alertmanager
 ```
 
 ---
@@ -284,7 +284,7 @@ https://vijaygiduthuri.in/alertmanager/ 🚨 Alertmanager
 | Cache | **Redis 7** |
 | Messaging | **Apache Kafka** (event bus) + transactional outbox |
 | Object storage | **Amazon S3** (documents, Velero backups, Terraform state) |
-| Orchestration | **Amazon EKS** (`us-east-1`), managed node group (t3.xlarge) |
+| Orchestration | **Amazon EKS** (`ap-southeast-2`), managed node group (m7i-flex.large) |
 | Ingress / TLS | **AWS NLB → Traefik** + **cert-manager** (Let's Encrypt) |
 | DNS | **Route 53** apex ALIAS (GoDaddy delegates nameservers) |
 | GitOps | **Argo CD** (App-of-Apps) |
@@ -379,7 +379,7 @@ docker compose -f docker-compose.yaml up --build
 |---|---|
 | ✅ **Free, no permission needed** | Clone, fork, run on your own laptop / cloud account for personal study. Modify for your own non-commercial use. Reference the architecture in your own work, with attribution. |
 | ❌ **Permission required** | Videos / screencasts / paid courses / tutorials featuring this project. Books or paid newsletters copying the code or docs. Any commercial reuse (selling, re-hosting as a paid service). |
-| 📩 **Want to make educational content?** | Email **vijaygiduthuri67@gmail.com** with who you are, what you'll make, where you'll publish, and whether it's paid or free. Educational creators with clear attribution are welcome. |
+| 📩 **Want to make educational content?** | Email **paravgupta1067@gmail.com** with who you are, what you'll make, where you'll publish, and whether it's paid or free. Educational creators with clear attribution are welcome. |
 
 This project was built as a learning artifact for **cloud / DevOps / platform / SRE
 engineers** and stays free for that purpose. The restriction is on repackaging it

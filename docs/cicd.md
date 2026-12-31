@@ -47,8 +47,8 @@ Settings → Secrets and variables → Actions:
 
 | Kind | Name | Example |
 |------|------|---------|
-| Variable | `AWS_REGION` | `us-east-1` |
-| Variable | `ECR_REGISTRY` | `<acct>.dkr.ecr.us-east-1.amazonaws.com` |
+| Variable | `AWS_REGION` | `ap-southeast-2` |
+| Variable | `ECR_REGISTRY` | `<acct>.dkr.ecr.ap-southeast-2.amazonaws.com` |
 | Variable | `ECR_REPOSITORY` | `banking-platform` |
 | Secret | `AWS_ACCESS_KEY_ID` | IAM user access key |
 | Secret | `AWS_SECRET_ACCESS_KEY` | matching secret key |

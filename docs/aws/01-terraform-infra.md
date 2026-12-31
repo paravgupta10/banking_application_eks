@@ -11,7 +11,7 @@ Terraform — **VPC, EKS, managed node group, ECR, S3, IAM/IRSA** — then conne
 ## What you'll build in this phase
 
 ```
-                              AWS region  (us-east-1)
+                              AWS region  (ap-southeast-2)
    ┌────────────────────────────────────────────────────────────────┐
    │                     VPC  (banking-dev  10.10.0.0/16)             │
    │                                                                  │
@@ -19,7 +19,7 @@ Terraform — **VPC, EKS, managed node group, ECR, S3, IAM/IRSA** — then conne
    │      └── IGW + NAT gateway(s)  ──► outbound internet             │
    │                                                                  │
    │   Private subnets (10.10.128.0/20, .144/20, .160/20 — 3 AZs)     │
-   │      └── EKS managed node group (3–6x t3.xlarge)                │
+   │      └── EKS managed node group (2–4x m7i-flex.large)                │
    │                                                                  │
    │   EKS control plane (public endpoint) ◀── kubectl (your laptop) │
    │      OIDC provider ──► IRSA for pods (e.g. document-service→S3)  │
@@ -76,7 +76,7 @@ S3 holds the lock itself as a `.tflock` object via conditional writes. So you
 only create the **one bucket** before the first `init`:
 
 ```bash
-REGION=us-east-1
+REGION=ap-southeast-2
 aws s3api create-bucket --bucket banking-platform-tfstate-118178010323 --region $REGION
 aws s3api put-bucket-versioning --bucket banking-platform-tfstate-118178010323 \
   --versioning-configuration Status=Enabled
@@ -104,16 +104,16 @@ terraform/
 │   ├── s3/      # private, encrypted, versioned bucket (documents/statements)
 │   └── route53/ # apex hosted zone (+ optional apex ALIAS -> NLB, Phase 5)
 └── environments/
-    ├── dev/     # 10.10.0.0/16, single NAT, t3.xlarge  (this doc uses dev)
+    ├── dev/     # 10.10.0.0/16, single NAT, m7i-flex.large  (this doc uses dev)
     ├── qa/      # 10.20.0.0/16, single NAT
-    └── prod/    # 10.30.0.0/16, one NAT per AZ (HA), t3.xlarge, HPA on
+    └── prod/    # 10.30.0.0/16, one NAT per AZ (HA), m7i-flex.large, HPA on
 ```
 
-Each environment is a root module that wires the six modules together. The
-cluster + node IAM roles come from the `iam` module (the EKS module reuses them
-via `create_iam_role = false`). The `route53` module creates the apex hosted zone
-now and outputs its nameservers; the apex ALIAS record is added later in Phase 5
-(`create_apex_record=true`) once the Traefik NLB exists.
+Each environment is a root module that wires its modules together. The cluster
+and node IAM roles come from the `iam` module (the EKS module reuses them via
+`create_iam_role = false`). The `route53` module creates a hosted zone only when
+`domain_name` is set; the default empty value disables DNS. No DNS records are
+created by default.
 
 ---
 
@@ -125,20 +125,21 @@ Sensible defaults are set; the ones you might change:
 
 | Knob                  | Default              | What it controls                                     |
 | --------------------- | -------------------- | ---------------------------------------------------- |
-| `region`              | `us-east-1`          | AWS region for everything                            |
+| `region`              | `ap-southeast-2`          | AWS region for everything                            |
 | `cluster_name`        | `banking-dev`        | EKS cluster name                                     |
 | `vpc_cidr`            | `10.10.0.0/16`       | VPC address space                                    |
-| `azs`                 | 3 × `us-east-1a/b/c` | AZs to spread subnets across                         |
-| `node_instance_types` | `["t3.xlarge"]`      | Node size — t3.xlarge fits the full app + observability |
-| `node_min/max/desired`| `3 / 6 / 4`          | Managed node group autoscaling bounds                |
+| `azs`                 | 3 × `ap-southeast-2a/b/c` | AZs to spread subnets across                         |
+| `node_instance_types` | `["m7i-flex.large"]`      | Node size — m7i-flex.large fits the full app + observability |
+| `node_min/max/desired`| `2 / 4 / 3`          | Managed node group autoscaling bounds                |
 | `single_nat_gateway`  | `true`               | One NAT (cheap) for dev; prod uses one per AZ        |
 | `ecr_repository_name` | `banking-platform`   | The single ECR repo all services push to             |
-| `domain_name`         | `vijaygiduthuri.in`  | Apex domain hosted in Route 53 (delegated from GoDaddy) |
+| `domain_name`         | `""`                 | Apex domain; empty disables Route 53                 |
+| `cluster_endpoint_public_access_cidrs` | Required in `terraform.tfvars` | CIDRs allowed to reach the public EKS API |
 | `create_apex_record`  | `false`              | Phase 5 flips this to `true` to add the apex ALIAS → NLB |
 
 > 💡 **Sizing reality:** 30 Go services + gateway + Postgres/Redis/Kafka +
-> Argo CD + the observability stack is a lot. The dev default is **`t3.xlarge`
-> (4 vCPU/16 GB) × 4** — that's what we ran the full stack on. `t3.large` × 3 is
+> Argo CD + the observability stack is a lot. The dev default is **`m7i-flex.large`
+> (4 vCPU/16 GB) × 3**. `t3.large` × 3 is
 > too tight once observability + Argo are added (pods go `Pending`).
 
 ---
@@ -171,7 +172,7 @@ terraform output
 # cluster_name         = "banking-dev"
 # cluster_endpoint     = "https://….eks.amazonaws.com"
 # oidc_provider_arn    = "arn:aws:iam::…:oidc-provider/…"   # for IRSA
-# ecr_repository_url   = "<acct>.dkr.ecr.us-east-1.amazonaws.com/banking-platform"
+# ecr_repository_url   = "<acct>.dkr.ecr.ap-southeast-2.amazonaws.com/banking-platform"
 # documents_bucket     = "banking-dev-documents-<acct>"
 # route53_zone_id      = "Z0123456789ABCDEFGHIJ"
 # route53_name_servers = ["ns-….awsdns-….com", …]   # 👈 paste into GoDaddy (Phase 5)
@@ -182,13 +183,13 @@ terraform output
 ## Step 3 — Connect kubectl
 
 ```bash
-aws eks update-kubeconfig --name banking-dev --region us-east-1
+aws eks update-kubeconfig --name banking-dev --region ap-southeast-2
 
-kubectl config current-context      # arn:aws:eks:us-east-1:…:cluster/banking-dev
+kubectl config current-context      # arn:aws:eks:ap-southeast-2:…:cluster/banking-dev
 kubectl get nodes
 # Expect 3 Ready nodes:
 # NAME                            STATUS   ROLES    AGE   VERSION
-# ip-10-10-1xx….ec2.internal      Ready    <none>   5m    v1.31.x
+# ip-10-10-1xx….ec2.internal      Ready    <none>   5m    v1.37.x
 # …
 ```
 
@@ -232,15 +233,15 @@ CI (Phase 3) pushes images here. Verify auth works:
 
 ```bash
 ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
-REG=$ACCOUNT.dkr.ecr.us-east-1.amazonaws.com
-aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin $REG
+REG=$ACCOUNT.dkr.ecr.ap-southeast-2.amazonaws.com
+aws ecr get-login-password --region ap-southeast-2 | docker login --username AWS --password-stdin $REG
 
 docker pull busybox:1.36
 docker tag busybox:1.36 $REG/banking-platform:smoke-test
 docker push $REG/banking-platform:smoke-test
 
 aws ecr batch-delete-image --repository-name banking-platform \
-  --image-ids imageTag=smoke-test --region us-east-1
+  --image-ids imageTag=smoke-test --region ap-southeast-2
 ```
 
 If you get `denied: …`, the IAM identity lacks ECR push (attach the

@@ -1,4 +1,4 @@
-# Route 53 DNS for the platform's APEX domain (e.g. vijaygiduthuri.in).
+# Route 53 DNS for the platform's APEX domain (e.g. example.com).
 #
 # Two-stage lifecycle (because the apex record targets the Traefik NLB, which
 # only exists AFTER Traefik is installed in the cluster):
@@ -15,6 +15,7 @@
 #        type that can legally sit on the apex, and it auto-tracks the NLB's IPs.
 
 resource "aws_route53_zone" "this" {
+  count   = var.domain_name == "" ? 0 : 1
   name    = var.domain_name
   comment = "Public hosted zone for ${var.domain_name} (banking platform)"
 
@@ -24,7 +25,7 @@ resource "aws_route53_zone" "this" {
 # Discover the Traefik NLB by the tag the in-tree AWS cloud provider stamps on it
 # (kubernetes.io/service-name = <namespace>/<service>). Only evaluated in stage 2.
 data "aws_lb" "traefik" {
-  count = var.create_apex_record ? 1 : 0
+  count = var.create_apex_record && var.domain_name != "" ? 1 : 0
 
   tags = {
     "kubernetes.io/service-name" = var.traefik_service_tag
@@ -34,9 +35,9 @@ data "aws_lb" "traefik" {
 # Apex ALIAS A record -> Traefik NLB. ALIAS resolves server-side, so it returns
 # the NLB's current IPs and needs no TTL. Re-apply if the NLB is ever recreated.
 resource "aws_route53_record" "apex" {
-  count = var.create_apex_record ? 1 : 0
+  count = var.create_apex_record && var.domain_name != "" ? 1 : 0
 
-  zone_id = aws_route53_zone.this.zone_id
+  zone_id = aws_route53_zone.this[0].zone_id
   name    = var.domain_name
   type    = "A"
 

@@ -101,19 +101,19 @@ aws iam create-access-key --user-name banking-ci
 | Secret | `AWS_ACCESS_KEY_ID` | from Step 1d |
 | Secret | `AWS_SECRET_ACCESS_KEY` | from Step 1d |
 | Secret | `GITOPS_TOKEN` *(optional)* | classic PAT with `contents:write`, only if branch protection blocks the default `GITHUB_TOKEN` |
-| Variable | `AWS_REGION` | `us-east-1` |
-| Variable | `ECR_REGISTRY` | `<account>.dkr.ecr.us-east-1.amazonaws.com` |
+| Variable | `AWS_REGION` | `ap-southeast-2` |
+| Variable | `ECR_REGISTRY` | `<account>.dkr.ecr.ap-southeast-2.amazonaws.com` |
 | Variable | `ECR_REPOSITORY` | `banking-platform` |
 
 Get the registry host for `ECR_REGISTRY`:
 ```bash
-echo "$(aws sts get-caller-identity --query Account --output text).dkr.ecr.us-east-1.amazonaws.com"
+echo "$(aws sts get-caller-identity --query Account --output text).dkr.ecr.ap-southeast-2.amazonaws.com"
 ```
 
 The workflow composes them into one prefix:
 ```yaml
 IMAGE_PREFIX: ${{ vars.ECR_REGISTRY }}/${{ vars.ECR_REPOSITORY }}
-# → <account>.dkr.ecr.us-east-1.amazonaws.com/banking-platform
+# → <account>.dkr.ecr.ap-southeast-2.amazonaws.com/banking-platform
 ```
 
 ---
@@ -133,7 +133,7 @@ Each matrix leg (one per service + frontend) runs, in order:
 
 Image naming — single repo, tag-prefix per service:
 ```
-<account>.dkr.ecr.us-east-1.amazonaws.com/banking-platform:auth-service-<sha>
+<account>.dkr.ecr.ap-southeast-2.amazonaws.com/banking-platform:auth-service-<sha>
                                                            :auth-service-latest
 ```
 
@@ -170,7 +170,7 @@ you'll see a new commit on `main` updating `values.yaml`, which Argo CD picks up
 
 Verify images landed in ECR:
 ```bash
-aws ecr list-images --repository-name banking-platform --region us-east-1 \
+aws ecr list-images --repository-name banking-platform --region ap-southeast-2 \
   --query 'imageIds[].imageTag' --output table | head
 ```
 

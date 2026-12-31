@@ -77,7 +77,7 @@ helm repo update traefik
 
 helm install traefik traefik/traefik \
   --namespace traefik --create-namespace \
-  --set service.type=LoadBalancer \
+  --set service.spec.type=LoadBalancer \
   --set-string service.annotations."service\.beta\.kubernetes\.io/aws-load-balancer-type"=nlb \
   --set-string service.annotations."service\.beta\.kubernetes\.io/aws-load-balancer-scheme"=internet-facing \
   --set-string service.annotations."service\.beta\.kubernetes\.io/aws-load-balancer-cross-zone-load-balancing-enabled"=true \
@@ -100,7 +100,7 @@ What each flag does:
 
 | Flag | Why |
 | ---- | --- |
-| `service.type=LoadBalancer` | Provision a real cloud LB. |
+| `service.spec.type=LoadBalancer` | Provision a real cloud LB. |
 | `…aws-load-balancer-type=nlb` | Make it an **NLB** (network LB) instead of the legacy Classic ELB. |
 | `…aws-load-balancer-scheme=internet-facing` | Public NLB (uses the tagged public subnets). |
 | `…cross-zone-load-balancing-enabled=true` | Even traffic spread across AZs. |
@@ -130,7 +130,7 @@ kubectl -n traefik get pods
 # Service: the NLB hostname appears after ~2-3 min once AWS provisions it
 kubectl -n traefik get svc traefik
 # NAME     TYPE           EXTERNAL-IP                                   PORT(S)
-# traefik  LoadBalancer   k8s-traefik-…-….elb.us-east-1.amazonaws.com   80:3xxxx/TCP,443:3xxxx/TCP
+# traefik  LoadBalancer   k8s-traefik-…-….elb.ap-southeast-2.amazonaws.com   80:3xxxx/TCP,443:3xxxx/TCP
 
 # CRDs installed
 kubectl get crd | grep traefik.io
@@ -195,7 +195,7 @@ The hostname **only changes if the `traefik` Service is deleted and recreated**
   kubectl -n traefik get svc traefik -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'; echo
   ```
 
-> We serve the platform on the **apex** `vijaygiduthuri.in`. Since GoDaddy DNS
+> We serve the platform on the **apex** `example.com`. Since GoDaddy DNS
 > can't put a `CNAME`/`ALIAS` on the apex, Phase 5 delegates DNS to **Route 53**
 > and uses a Route 53 **ALIAS** record that tracks this NLB automatically — no
 > Elastic IPs and no AWS Load Balancer Controller needed.
