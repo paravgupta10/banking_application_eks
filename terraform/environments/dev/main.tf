@@ -30,10 +30,11 @@ module "eks" {
   cluster_role_arn   = module.iam.cluster_role_arn
   node_role_arn      = module.iam.node_role_arn
 
-  node_instance_types = var.node_instance_types
-  node_min_size       = var.node_min_size
-  node_max_size       = var.node_max_size
-  node_desired_size   = var.node_desired_size
+  node_instance_types                  = var.node_instance_types
+  node_min_size                        = var.node_min_size
+  node_max_size                        = var.node_max_size
+  node_desired_size                    = var.node_desired_size
+  cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
 }
 
 module "ecr" {

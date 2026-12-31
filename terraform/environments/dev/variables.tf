@@ -1,7 +1,7 @@
 variable "region" {
   description = "AWS region."
   type        = string
-  default     = "us-east-1"
+  default     = "ap-southeast-2"
 }
 
 variable "environment" {
@@ -31,7 +31,7 @@ variable "vpc_cidr" {
 variable "azs" {
   description = "Availability zones."
   type        = list(string)
-  default     = ["us-east-1a", "us-east-1b", "us-east-1c"]
+  default     = ["ap-southeast-2a", "ap-southeast-2b", "ap-southeast-2c"]
 }
 
 variable "public_subnets" {
@@ -55,28 +55,28 @@ variable "single_nat_gateway" {
 variable "cluster_version" {
   description = "Kubernetes version."
   type        = string
-  default     = "1.31"
+  default     = "1.37"
 }
 
 variable "node_instance_types" {
-  description = "Managed node group instance types. t3.xlarge (4 vCPU/16 GB) fits the full stack (32 app pods + Postgres/Kafka/Redis + kube-prometheus-stack + Loki + Tempo + OTel + Argo CD)."
+  description = "Managed node group instance types. m7i-flex.large (4 vCPU/16 GB) fits the full stack (32 app pods + Postgres/Kafka/Redis + kube-prometheus-stack + Loki + Tempo + OTel + Argo CD)."
   type        = list(string)
-  default     = ["t3.xlarge"]
+  default     = ["m7i-flex.large"]
 }
 
 variable "node_min_size" {
   type    = number
-  default = 3
+  default = 2
 }
 
 variable "node_max_size" {
   type    = number
-  default = 6
+  default = 4
 }
 
 variable "node_desired_size" {
   type    = number
-  default = 4
+  default = 3
 }
 
 variable "ecr_repository_name" {
@@ -86,9 +86,19 @@ variable "ecr_repository_name" {
 }
 
 variable "domain_name" {
-  description = "Apex domain hosted in Route 53 (delegated from GoDaddy)."
+  description = "Apex domain hosted in Route 53; leave empty to disable DNS."
   type        = string
-  default     = "vijaygiduthuri.in"
+  default     = ""
+}
+
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "IPv4 CIDR blocks allowed to access the EKS public API endpoint."
+  type        = list(string)
+
+  validation {
+    condition     = !contains(var.cluster_endpoint_public_access_cidrs, "0.0.0.0/0")
+    error_message = "cluster_endpoint_public_access_cidrs must not include 0.0.0.0/0."
+  }
 }
 
 variable "create_apex_record" {
